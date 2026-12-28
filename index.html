@@ -494,7 +494,7 @@
 
           <div class="remarks-box" id="remarksBox">
             <div><strong>ผู้โดยสารตกค้าง:</strong> <span id="pStranded">ไม่มี</span></div>
-            <div><strong>เหตุการณ์/แก้ไข:</strong> <span id="pIncidents">ไม่มี</span></div>
+            <div><strong>เหตุการณ์/แก้ไข:</strong> <span id="pIncidents">ปกติ</span></div>
           </div>
         </div>
       </div>
@@ -857,7 +857,7 @@
       ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.stroke();
 
       const strandedText = `ผู้โดยสารตกค้าง: ${$("stranded").value.trim() || "ไม่มี"}`;
-      const incidentsText = `เหตุการณ์/แก้ไข: ${$("incidents").value.trim() || "ไม่มี"}`;
+      const incidentsText = `เหตุการณ์/แก้ไข: ${$("incidents").value.trim() || "ปกติ"}`;
 
       const boxPadX = 110;
       const maxTextW = W - 92 - boxPadX * 2;
