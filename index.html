@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>รายงานสภาพการโดยสาร — งานเดินรถแขวงธนบุรี</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -109,11 +109,7 @@
       background: #fffdfa;
     }
 
-    input[type="file"] {
-      width: 100%;
-      font-size: 13px;
-    }
-
+    input[type="file"] { width: 100%; font-size: 13px; }
     textarea { min-height: 76px; resize: vertical; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip {
@@ -145,6 +141,7 @@
       border: 3px solid var(--gold);
       box-shadow: 0 12px 30px rgba(0,0,0,.18);
       overflow: hidden;
+      cursor: zoom-in;
     }
 
     .layer {
@@ -283,15 +280,63 @@
     .remarks-box.align-center { text-align: center; }
     .remarks-box strong { color: var(--maroon); }
     .hint { font-size: 12px; color: var(--muted); text-align: center; }
+
+    /* Fullscreen capture modal */
+    .fs-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #0c0a09;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    }
+    .fs-modal.open { display: flex; }
+
+    .fs-bar {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: 12px;
+      z-index: 1001;
+      display: flex;
+      gap: 8px;
+    }
+
+    .fs-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      box-shadow: 0 12px 40px rgba(0,0,0,.6);
+    }
+
+    .fs-tip {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.72);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <h1>รายงานสภาพการโดยสาร — งานเดินรถแขวงธนบุรี</h1>
     <div class="actions">
+      <button type="button" class="btn-secondary" id="btnFullscreen">ดูเต็มจอ</button>
       <button type="button" class="btn-secondary" id="btnAlign">จัดกล่องล่าง: ชิดซ้าย</button>
       <button type="button" class="btn-secondary" id="btnReset">ล้างข้อมูล</button>
-      <button type="button" class="btn-primary" id="btnExport">Export PNG (1440×1920)</button>
+      <button type="button" class="btn-secondary" id="btnShare">บันทึก/แชร์รูป</button>
+      <button type="button" class="btn-primary" id="btnExport">Export PNG</button>
     </div>
   </header>
 
@@ -360,7 +405,7 @@
     </section>
 
     <section class="panel preview-wrap">
-      <div class="sheet" id="sheet">
+      <div class="sheet" id="sheet" title="แตะเพื่อดูเต็มจอ">
         <div class="layer">
           <div class="header-box">
             <div class="emblem-slot">
@@ -423,9 +468,18 @@
           </div>
         </div>
       </div>
-      <div class="hint">กดปุ่ม "จัดกล่องล่าง" บนแถบด้านบนเพื่อสลับชิดซ้ายสมดุลหรือกึ่งกลาง</div>
+      <div class="hint">แตะที่ใบรายงานหรือกด "ดูเต็มจอ" เพื่อแคปหน้าจอได้ทันที</div>
     </section>
   </main>
+
+  <div class="fs-modal" id="fsModal" aria-hidden="true">
+    <div class="fs-bar">
+      <button type="button" class="btn-primary" id="fsSave">บันทึก/แชร์</button>
+      <button type="button" class="btn-secondary" id="fsClose">ปิด</button>
+    </div>
+    <img class="fs-img" id="fsImg" alt="พรีวิวเต็มจอ" />
+    <div class="fs-tip">แคปหน้าจอได้เลย หรือกดค้างที่รูปเพื่อบันทึก</div>
+  </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -633,7 +687,7 @@
       ctx.roundRect(x, y, w, h, r);
     }
 
-    async function exportPng() {
+    async function renderReportCanvas() {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
       const W = 1440, H = 1920;
@@ -786,15 +840,62 @@
         ly += lineGap;
       }
 
-      const link = document.createElement("a");
+      return canvas;
+    }
+
+    function getFileName() {
       const st = ($("station").value.trim() || "สถานี").replace(/[\\/:*?"<>|]+/g, "_");
       const tr = ($("trainNo").value.trim() || "ขบวน").replace(/[\\/:*?"<>|]+/g, "_");
-      link.download = `รายงานสภาพการโดยสาร_${st}_${tr}.png`;
+      return `รายงานสภาพการโดยสาร_${st}_${tr}.png`;
+    }
+
+    async function exportPng() {
+      const canvas = await renderReportCanvas();
+      const link = document.createElement("a");
+      link.download = getFileName();
       link.href = canvas.toDataURL("image/png");
       link.click();
     }
 
+    async function shareOrSaveImage() {
+      const canvas = await renderReportCanvas();
+      const filename = getFileName();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) return;
+
+      const file = new File([blob], filename, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: filename });
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    async function openFullscreenPreview() {
+      const canvas = await renderReportCanvas();
+      $("fsImg").src = canvas.toDataURL("image/png");
+      $("fsModal").classList.add("open");
+      $("fsModal").setAttribute("aria-hidden", "false");
+    }
+
+    function closeFullscreenPreview() {
+      $("fsModal").classList.remove("open");
+      $("fsModal").setAttribute("aria-hidden", "true");
+    }
+
     $("btnExport").addEventListener("click", exportPng);
+    $("btnShare").addEventListener("click", shareOrSaveImage);
+    $("btnFullscreen").addEventListener("click", openFullscreenPreview);
+    $("sheet").addEventListener("click", openFullscreenPreview);
+    $("fsClose").addEventListener("click", closeFullscreenPreview);
+    $("fsSave").addEventListener("click", shareOrSaveImage);
+
     syncPreview();
     initLogo();
   </script>
