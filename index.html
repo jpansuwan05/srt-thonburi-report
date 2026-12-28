@@ -28,6 +28,32 @@
       color: var(--ink);
     }
 
+    .line-banner {
+      display: none;
+      background: #fff3cd;
+      color: #4a3500;
+      border-bottom: 2px solid #e0b84c;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .line-banner.show { display: flex; }
+    .line-banner button {
+      background: var(--maroon);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .topbar {
       position: sticky;
       top: 0;
@@ -281,7 +307,6 @@
     .remarks-box strong { color: var(--maroon); }
     .hint { font-size: 12px; color: var(--muted); text-align: center; }
 
-    /* Fullscreen capture modal */
     .fs-modal {
       position: fixed;
       inset: 0;
@@ -329,6 +354,11 @@
   </style>
 </head>
 <body>
+  <div class="line-banner" id="lineBanner">
+    <div><strong>เปิดใน LINE อยู่:</strong> แนะนำให้กดเมนู ⋮ / ⋯ แล้วเลือก <strong>เปิดในเบราว์เซอร์เริ่มต้น (Safari/Chrome)</strong> เพื่อเลือกรูปและบันทึกรูปได้ครบ</div>
+    <button type="button" id="btnCopyUrl">คัดลอกลิงก์</button>
+  </div>
+
   <header class="topbar">
     <h1>รายงานสภาพการโดยสาร — งานเดินรถแขวงธนบุรี</h1>
     <div class="actions">
@@ -491,6 +521,13 @@
       remarksAlign: "left"
     };
 
+    function detectLineInAppBrowser() {
+      const ua = navigator.userAgent || "";
+      if (/\bLine\b/i.test(ua)) {
+        $("lineBanner").classList.add("show");
+      }
+    }
+
     function createFallbackEmblem() {
       const c = document.createElement("canvas");
       c.width = 160; c.height = 160;
@@ -587,6 +624,16 @@
         btn.classList.toggle("active", btn.dataset.val === statusText);
       });
     }
+
+    $("btnCopyUrl").addEventListener("click", async () => {
+      const url = "https://jpansuwan05.github.io/srt-thonburi-report/";
+      try {
+        await navigator.clipboard.writeText(url);
+        $("btnCopyUrl").textContent = "คัดลอกแล้ว";
+      } catch (err) {
+        prompt("คัดลอกลิงก์ด้านล่าง:", url);
+      }
+    });
 
     $("btnAlign").addEventListener("click", () => {
       state.remarksAlign = state.remarksAlign === "left" ? "center" : "left";
@@ -866,7 +913,7 @@
       const file = new File([blob], filename, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: filename });
+          await navigator.share({ files: [file] });
           return;
         } catch (err) {
           if (err?.name === "AbortError") return;
@@ -875,6 +922,7 @@
 
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
     async function openFullscreenPreview() {
@@ -896,6 +944,7 @@
     $("fsClose").addEventListener("click", closeFullscreenPreview);
     $("fsSave").addEventListener("click", shareOrSaveImage);
 
+    detectLineInAppBrowser();
     syncPreview();
     initLogo();
   </script>
