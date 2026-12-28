@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>รายงานสภาพการโดยสาร — งานเดินรถแขวงธนบุรี</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --maroon: #6e151d;
+      --maroon-dark: #4f0d13;
+      --gold: #b39252;
+      --gold-light: #d7be88;
+      --cream: #fcfaf5;
+      --ink: #1e1b18;
+      --muted: #6b625b;
+      --border: #dfd6c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      background: #f3efe8;
+      color: var(--ink);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--maroon);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    }
+
+    .topbar h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button, .file-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: #f6d57a; color: var(--maroon-dark); }
+    .btn-secondary {
+      background: rgba(255,255,255,.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.35);
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 18px auto;
+      padding: 0 14px 36px;
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) minmax(320px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.05);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--maroon);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #3a322c; }
+
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbbda8;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      background: #fffdfa;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #f5efe4;
+      color: var(--maroon-dark);
+      border: 1px solid var(--gold-light);
+    }
+    .chip.active { background: var(--maroon); color: #fff; border-color: var(--maroon); }
+
+    .asset-box {
+      background: #faf7f0;
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .asset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+    .asset-status { font-weight: 700; color: var(--maroon); }
+    .range-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .preview-wrap {
+      background: #e7e0d4;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 3 / 4;
+      position: relative;
+      background: var(--cream);
+      border: 3px solid var(--gold);
+      box-shadow: 0 12px 30px rgba(0,0,0,.18);
+      overflow: hidden;
+    }
+
+    .bg-template {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .sheet.has-bg .bg-template { opacity: 0.35; }
+
+    .layer {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 3%;
+      gap: 2%;
+    }
+
+    .header-box {
+      background: linear-gradient(180deg, var(--maroon) 0%, var(--maroon-dark) 100%);
+      border: 2px solid var(--gold-light);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+    }
+
+    .emblem-slot {
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(215, 190, 136, .75);
+      background: rgba(0,0,0,.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .emblem-slot img { width: 100%; height: 100%; object-fit: contain; }
+
+    .header-title { text-align: center; line-height: 1.2; }
+    .header-title .sub { font-size: clamp(13px, 2.3vw, 16px); font-weight: 700; }
+    .header-title .main { font-size: clamp(19px, 3.9vw, 28px); font-weight: 800; color: #ffe7a3; }
+    .header-title .dept { font-size: clamp(14px, 2.5vw, 18px); font-weight: 700; }
+
+    .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pill-box {
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 14px;
+      background: #fff;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-height: 42px;
+    }
+    .pill-box.center {
+      width: 68%;
+      margin: 0 auto;
+      justify-content: center;
+      gap: 12px;
+    }
+    .pill-label { font-weight: 800; color: var(--maroon); font-size: clamp(13px, 2.5vw, 16px); white-space: nowrap; }
+    .pill-val {
+      flex: 1;
+      border-bottom: 1.5px solid var(--gold);
+      font-weight: 700;
+      font-size: clamp(14px, 2.6vw, 17px);
+      padding: 0 4px 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pill-box.center .pill-val {
+      flex: 0 1 auto;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .photos-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+    .photo-card {
+      border: 2.5px solid var(--gold);
+      border-radius: 10px;
+      background: #efe7d6;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-tag {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(79, 13, 19, .84);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      padding: 3px 6px;
+    }
+
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px; }
+    .stat-card {
+      border-radius: 12px;
+      padding: 7px 10px;
+      background: var(--maroon);
+      color: #fff;
+      text-align: center;
+      border: 1.5px solid var(--gold-light);
+    }
+    .stat-card .k { font-size: 11.5px; opacity: .94; }
+    .stat-card .v { font-size: clamp(15px, 3vw, 22px); font-weight: 800; color: #ffe7a3; margin-top: 2px; }
+
+    .remarks-box {
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      background: #fff;
+      padding: 12px 18px;
+      font-size: clamp(14px, 2.6vw, 17px);
+      line-height: 1.55;
+      min-height: 118px;
+      overflow-wrap: anywhere;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .remarks-box.align-center { text-align: center; }
+    .remarks-box strong { color: var(--maroon); }
+    .hint { font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>รายงานสภาพการโดยสาร — งานเดินรถแขวงธนบุรี</h1>
+    <div class="actions">
+      <button type="button" class="btn-secondary" id="btnAlign">จัดกล่องล่าง: ชิดซ้าย</button>
+      <button type="button" class="btn-secondary" id="btnReset">ล้างข้อมูล</button>
+      <button type="button" class="btn-primary" id="btnExport">Export PNG (1440×1920)</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>1. ไฟล์อ้างอิง & ตราสัญลักษณ์</h2>
+
+      <div class="asset-box">
+        <div><strong>ตราสัญลักษณ์การรถไฟฯ (แปลงพื้นดำเป็นโปร่งใสอัตโนมัติ)</strong></div>
+        <div class="asset-row">
+          <span class="asset-status" id="emblemStatus">ยังไม่ได้เลือกไฟล์ (ใช้ตราสัญลักษณ์สำรอง)</span>
+          <label class="file-btn btn-secondary" style="background:var(--maroon);color:#fff;border:0;padding:7px 11px;font-size:12px;">
+            เลือกไฟล์ตรา
+            <input type="file" id="emblemInput" accept="image/*" hidden />
+          </label>
+        </div>
+        <div class="range-row">
+          <span>เกณฑ์ตัดพื้นดำ:</span>
+          <input type="range" id="keyThreshold" min="15" max="120" value="48" />
+          <span id="keyThresholdVal">48</span>
+        </div>
+      </div>
+
+      <div class="asset-box">
+        <div><strong>รูปฟอร์มต้นฉบับ (ตัวเลือกเสริมสำหรับเทียบตำแหน่ง)</strong></div>
+        <div class="asset-row">
+          <span class="asset-status" id="bgStatus">ไม่ได้เปิดภาพพื้นหลัง</span>
+          <label class="file-btn btn-secondary" style="background:#6b625b;color:#fff;border:0;padding:7px 11px;font-size:12px;">
+            เลือกพื้นหลัง
+            <input type="file" id="bgInput" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+
+      <h2>2. กรอกข้อมูลรายงาน</h2>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="station">สถานี</label>
+          <input type="text" id="station" placeholder="เช่น นครปฐม" />
+        </div>
+        <div class="field">
+          <label for="dateText">วันที่</label>
+          <input type="text" id="dateText" value="28 ธ.ค. 2569" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="trainNo">ขบวน</label>
+        <input type="text" id="trainNo" placeholder="เช่น 37/45" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="photoStation">รูปภาพรวมสถานี</label>
+          <input type="file" id="photoStation" accept="image/*" capture="environment" />
+        </div>
+        <div class="field">
+          <label for="photoPassengers">รูปผู้โดยสารขึ้น-ลง</label>
+          <input type="file" id="photoPassengers" accept="image/*" capture="environment" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="boarding">ผู้โดยสารขึ้น (คน)</label>
+          <input type="number" id="boarding" min="0" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="alighting">ผู้โดยสารลง (คน)</label>
+          <input type="number" id="alighting" min="0" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="statusText">สภาพการโดยสาร</label>
+        <input type="text" id="statusText" value="ปกติ" />
+        <div class="chips" id="statusChips">
+          <button type="button" class="chip active" data-val="ปกติ">ปกติ</button>
+          <button type="button" class="chip" data-val="ปานกลาง">ปานกลาง</button>
+          <button type="button" class="chip" data-val="หนาแน่น">หนาแน่น</button>
+          <button type="button" class="chip" data-val="หนาแน่นมาก">หนาแน่นมาก</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="stranded">ผู้โดยสารตกค้าง</label>
+        <input type="text" id="stranded" value="ไม่มี" />
+      </div>
+
+      <div class="field">
+        <label for="incidents">เหตุผิดปกติและการแก้ไข</label>
+        <textarea id="incidents" placeholder="เช่น ไม่มี / แจ้งนายสถานีแก้ไขเรียบร้อย">ไม่มี</textarea>
+      </div>
+    </section>
+
+    <section class="panel preview-wrap">
+      <div class="sheet" id="sheet">
+        <img id="bgTemplate" class="bg-template" alt="พื้นหลังฟอร์ม" />
+        <div class="layer">
+          <div class="header-box">
+            <div class="emblem-slot">
+              <img id="emblemPreview" alt="ตราสัญลักษณ์การรถไฟแห่งประเทศไทย" />
+            </div>
+            <div class="header-title">
+              <div class="sub">รายงานสภาพการโดยสาร</div>
+              <div class="main">ช่วงเทศกาลปีใหม่ 2570</div>
+              <div class="dept">งานเดินรถแขวงธนบุรี</div>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <div class="pill-box">
+              <span class="pill-label">สถานี</span>
+              <span class="pill-val" id="pStation">-</span>
+            </div>
+            <div class="pill-box">
+              <span class="pill-label">วันที่</span>
+              <span class="pill-val" id="pDate">-</span>
+            </div>
+          </div>
+
+          <div class="pill-box center">
+            <span class="pill-label">ขบวน</span>
+            <span class="pill-val" id="pTrain">-</span>
+          </div>
+
+          <div class="photos-row">
+            <div class="photo-card">
+              <img id="pPhotoStation" alt="รูปภาพรวมสถานี" hidden />
+              <span id="phStation" style="color:#6b625b;font-weight:700;">รูปภาพรวมสถานี</span>
+              <div class="photo-tag">รูปภาพรวมสถานี</div>
+            </div>
+            <div class="photo-card">
+              <img id="pPhotoPassengers" alt="รูปผู้โดยสารขึ้น-ลง" hidden />
+              <span id="phPassengers" style="color:#6b625b;font-weight:700;">รูปผู้โดยสารขึ้น-ลง</span>
+              <div class="photo-tag">รูปผู้โดยสารขึ้น-ลง</div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="k">ผู้โดยสารขึ้น</div>
+              <div class="v" id="pBoarding">0 คน</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">ผู้โดยสารลง</div>
+              <div class="v" id="pAlighting">0 คน</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">สภาพการโดยสาร</div>
+              <div class="v" id="pStatus">ปกติ</div>
+            </div>
+          </div>
+
+          <div class="remarks-box" id="remarksBox">
+            <div><strong>ผู้โดยสารตกค้าง:</strong> <span id="pStranded">ไม่มี</span></div>
+            <div><strong>เหตุผิดปกติและการแก้ไข:</strong> <span id="pIncidents">ไม่มี</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hint">กดปุ่ม "จัดกล่องล่าง" บนแถบด้านบนเพื่อสลับชิดซ้ายสมดุลหรือกึ่งกลาง</div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      emblemDataUrl: null,
+      emblemRawImg: null,
+      bgDataUrl: null,
+      photoStationImg: null,
+      photoPassengersImg: null,
+      remarksAlign: "left"
+    };
+
+    function createFallbackEmblem() {
+      const c = document.createElement("canvas");
+      c.width = 160; c.height = 160;
+      const ctx = c.getContext("2d");
+      ctx.strokeStyle = "#ffe7a3"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(80, 80, 62, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 22px 'Noto Sans Thai', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("ร.ฟ.ท.", 80, 80);
+      return c.toDataURL("image/png");
+    }
+
+    function keyOutBlackToWhiteEmblem(img, threshold) {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const imageData = ctx.getImageData(0, 0, c.width, c.height);
+      const d = imageData.data;
+
+      for (let i = 0; i < d.length; i += 4) {
+        const maxC = Math.max(d[i], d[i + 1], d[i + 2]);
+        if (maxC <= threshold) {
+          d[i + 3] = 0;
+        } else {
+          const alpha = Math.min(255, Math.round(((maxC - threshold) / (255 - threshold)) * 255));
+          d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+          d[i + 3] = Math.max(d[i + 3] * (alpha / 255), alpha);
+        }
+      }
+      ctx.putImageData(imageData, 0, 0);
+      return c.toDataURL("image/png");
+    }
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve({ img, dataUrl: reader.result });
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function syncPreview() {
+      const station = $("station").value.trim() || "-";
+      const dateText = $("dateText").value.trim() || "-";
+      const trainNo = $("trainNo").value.trim() || "-";
+      const boarding = $("boarding").value.trim() || "0";
+      const alighting = $("alighting").value.trim() || "0";
+      const statusText = $("statusText").value.trim() || "ปกติ";
+      const stranded = $("stranded").value.trim() || "ไม่มี";
+      const incidents = $("incidents").value.trim() || "ไม่มี";
+
+      $("pStation").textContent = station;
+      $("pDate").textContent = dateText;
+      $("pTrain").textContent = trainNo;
+      $("pBoarding").textContent = `${boarding} คน`;
+      $("pAlighting").textContent = `${alighting} คน`;
+      $("pStatus").textContent = statusText;
+      $("pStranded").textContent = stranded;
+      $("pIncidents").textContent = incidents;
+
+      $("remarksBox").classList.toggle("align-center", state.remarksAlign === "center");
+      $("btnAlign").textContent = `จัดกล่องล่าง: ${state.remarksAlign === "center" ? "กึ่งกลาง" : "ชิดซ้าย"}`;
+
+      $("emblemPreview").src = state.emblemDataUrl || createFallbackEmblem();
+      $("keyThresholdVal").textContent = $("keyThreshold").value;
+
+      document.querySelectorAll("#statusChips .chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.val === statusText);
+      });
+    }
+
+    $("btnAlign").addEventListener("click", () => {
+      state.remarksAlign = state.remarksAlign === "left" ? "center" : "left";
+      syncPreview();
+    });
+
+    $("emblemInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const { img } = await loadImageFromFile(file);
+      state.emblemRawImg = img;
+      state.emblemDataUrl = keyOutBlackToWhiteEmblem(img, Number($("keyThreshold").value));
+      $("emblemStatus").textContent = `พร้อมใช้: ${file.name}`;
+      syncPreview();
+    });
+
+    $("keyThreshold").addEventListener("input", () => {
+      if (state.emblemRawImg) {
+        state.emblemDataUrl = keyOutBlackToWhiteEmblem(state.emblemRawImg, Number($("keyThreshold").value));
+      }
+      syncPreview();
+    });
+
+    $("bgInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const { dataUrl } = await loadImageFromFile(file);
+      state.bgDataUrl = dataUrl;
+      $("bgTemplate").src = dataUrl;
+      $("sheet").classList.add("has-bg");
+      $("bgStatus").textContent = `เปิดใช้: ${file.name}`;
+    });
+
+    $("photoStation").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const { img, dataUrl } = await loadImageFromFile(file);
+      state.photoStationImg = img;
+      $("pPhotoStation").src = dataUrl;
+      $("pPhotoStation").hidden = false;
+      $("phStation").hidden = true;
+    });
+
+    $("photoPassengers").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const { img, dataUrl } = await loadImageFromFile(file);
+      state.photoPassengersImg = img;
+      $("pPhotoPassengers").src = dataUrl;
+      $("pPhotoPassengers").hidden = false;
+      $("phPassengers").hidden = true;
+    });
+
+    document.querySelectorAll("#statusChips .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("statusText").value = btn.dataset.val;
+        syncPreview();
+      });
+    });
+
+    ["station", "dateText", "trainNo", "boarding", "alighting", "statusText", "stranded", "incidents"].forEach((id) => {
+      $(id).addEventListener("input", syncPreview);
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      ["station", "trainNo", "boarding", "alighting"].forEach((id) => ($(id).value = ""));
+      $("dateText").value = "28 ธ.ค. 2569";
+      $("statusText").value = "ปกติ";
+      $("stranded").value = "ไม่มี";
+      $("incidents").value = "ไม่มี";
+      state.photoStationImg = null;
+      state.photoPassengersImg = null;
+      $("pPhotoStation").hidden = true;
+      $("pPhotoPassengers").hidden = true;
+      $("phStation").hidden = false;
+      $("phPassengers").hidden = false;
+      syncPreview();
+    });
+
+    function drawCoverImage(ctx, img, x, y, w, h) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const scale = Math.max(w / iw, h / ih);
+      const sw = w / scale, sh = h / scale;
+      ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
+    }
+
+    function drawFittedText(ctx, text, x, y, maxW, fontSize, weight = "700", color = "#1e1b18", align = "left", minSize = 24) {
+      let size = fontSize;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = color;
+      while (size > minSize) {
+        ctx.font = `${weight} ${size}px 'Noto Sans Thai', sans-serif`;
+        if (ctx.measureText(text).width <= maxW) break;
+        size -= 2;
+      }
+      ctx.fillText(text, x, y);
+    }
+
+    function wrapLines(ctx, text, maxW, fontSize, weight = "700") {
+      ctx.font = `${weight} ${fontSize}px 'Noto Sans Thai', sans-serif`;
+      const paragraphs = String(text).split(/\r?\n/);
+      const lines = [];
+      for (const p of paragraphs) {
+        const tokens = p.split(/(\s+)/);
+        let current = "";
+        for (const token of tokens) {
+          if (!token) continue;
+          const test = current + token;
+          if (ctx.measureText(test).width <= maxW || !current) {
+            current = test;
+          } else {
+            lines.push(current.trim());
+            current = token.trimStart();
+          }
+        }
+        if (current.trim() !== "" || p === "") lines.push(current.trim());
+      }
+      return lines;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    async function exportPng() {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+      const W = 1440, H = 1920;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const maroon = "#6e151d", maroonDark = "#4f0d13", gold = "#b39252", goldLight = "#d7be88", cream = "#fcfaf5";
+
+      ctx.fillStyle = cream;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = gold; ctx.lineWidth = 10;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+
+      // Header
+      const hx = 46, hy = 46, hw = W - 92, hh = 248;
+      const grad = ctx.createLinearGradient(0, hy, 0, hy + hh);
+      grad.addColorStop(0, maroon); grad.addColorStop(1, maroonDark);
+      ctx.fillStyle = grad;
+      roundRect(ctx, hx, hy, hw, hh, 24); ctx.fill();
+      ctx.strokeStyle = goldLight; ctx.lineWidth = 5; ctx.stroke();
+
+      const ex = hx + 28, ey = hy + 29, es = 190;
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      roundRect(ctx, ex, ey, es, es, 20); ctx.fill();
+
+      const emblemImg = new Image();
+      emblemImg.src = state.emblemDataUrl || createFallbackEmblem();
+      await new Promise((res) => { emblemImg.onload = res; emblemImg.onerror = res; });
+      const eScale = Math.min((es - 18) / (emblemImg.naturalWidth || 160), (es - 18) / (emblemImg.naturalHeight || 160));
+      const ew = (emblemImg.naturalWidth || 160) * eScale, eh = (emblemImg.naturalHeight || 160) * eScale;
+      ctx.drawImage(emblemImg, ex + (es - ew) / 2, ey + (es - eh) / 2, ew, eh);
+
+      const tx = ex + es + 24, tw = hw - (es + 76);
+      drawFittedText(ctx, "รายงานสภาพการโดยสาร", tx + tw / 2, hy + 56, tw, 44, "700", "#ffffff", "center");
+      drawFittedText(ctx, "ช่วงเทศกาลปีใหม่ 2570", tx + tw / 2, hy + 132, tw, 82, "800", "#ffe7a3", "center");
+      drawFittedText(ctx, "งานเดินรถแขวงธนบุรี", tx + tw / 2, hy + 204, tw, 48, "700", "#ffffff", "center");
+
+      // Meta pills
+      const station = $("station").value.trim() || "-";
+      const dateText = $("dateText").value.trim() || "-";
+      const trainNo = $("trainNo").value.trim() || "-";
+
+      function drawPill(x, y, w, h, label, value) {
+        ctx.fillStyle = "#ffffff";
+        roundRect(ctx, x, y, w, h, h / 2); ctx.fill();
+        ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.stroke();
+
+        const labelSize = 46, valSize = 48;
+        ctx.font = `800 ${labelSize}px 'Noto Sans Thai', sans-serif`;
+        ctx.fillStyle = maroon; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        const lw = ctx.measureText(label).width;
+        ctx.fillText(label, x + 36, y + h / 2);
+
+        const vx = x + 64 + lw;
+        const vw = w - (vx - x) - 36;
+        drawFittedText(ctx, value, vx, y + h / 2, vw, valSize, "700", "#1e1b18", "left", 30);
+      }
+
+      function drawCenteredTrainPill(x, y, w, h, label, value) {
+        ctx.fillStyle = "#ffffff";
+        roundRect(ctx, x, y, w, h, h / 2); ctx.fill();
+        ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.stroke();
+
+        const labelSize = 46, valSize = 48;
+        ctx.font = `800 ${labelSize}px 'Noto Sans Thai', sans-serif`;
+        const lw = ctx.measureText(label).width;
+        ctx.font = `700 ${valSize}px 'Noto Sans Thai', sans-serif`;
+        const gap = 26;
+        const vw = Math.min(w - 110 - lw - gap, Math.max(120, ctx.measureText(value).width));
+        const totalW = lw + gap + vw;
+        const startX = x + (w - totalW) / 2;
+
+        ctx.font = `800 ${labelSize}px 'Noto Sans Thai', sans-serif`;
+        ctx.fillStyle = maroon; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(label, startX, y + h / 2);
+
+        drawFittedText(ctx, value, startX + lw + gap + vw / 2, y + h / 2, vw, valSize, "700", "#1e1b18", "center", 30);
+      }
+
+      drawPill(46, 322, 656, 104, "สถานี", station);
+      drawPill(738, 322, 656, 104, "วันที่", dateText);
+      drawCenteredTrainPill(320, 446, 800, 104, "ขบวน", trainNo);
+
+      // Photos
+      const py = 574, ph = 690, gap = 36, pw = (W - 92 - gap) / 2;
+      function drawPhotoBox(x, img, label) {
+        ctx.save();
+        roundRect(ctx, x, py, pw, ph, 22); ctx.clip();
+        ctx.fillStyle = "#efe7d6"; ctx.fillRect(x, py, pw, ph);
+        if (img) drawCoverImage(ctx, img, x, py, pw, ph);
+        else drawFittedText(ctx, label, x + pw / 2, py + ph / 2, pw - 40, 40, "700", "#6b625b", "center");
+        ctx.fillStyle = "rgba(79, 13, 19, 0.85)";
+        ctx.fillRect(x, py + ph - 62, pw, 62);
+        drawFittedText(ctx, label, x + pw / 2, py + ph - 31, pw - 24, 30, "700", "#ffffff", "center");
+        ctx.restore();
+        ctx.strokeStyle = gold; ctx.lineWidth = 6;
+        roundRect(ctx, x, py, pw, ph, 22); ctx.stroke();
+      }
+
+      drawPhotoBox(46, state.photoStationImg, "รูปภาพรวมสถานี");
+      drawPhotoBox(46 + pw + gap, state.photoPassengersImg, "รูปผู้โดยสารขึ้น-ลง");
+
+      // Stats
+      const sy = 1292, sh = 172;
+      const stats = [
+        { k: "ผู้โดยสารขึ้น", v: `${$("boarding").value.trim() || "0"} คน`, w: 420 },
+        { k: "ผู้โดยสารลง", v: `${$("alighting").value.trim() || "0"} คน`, w: 420 },
+        { k: "สภาพการโดยสาร", v: $("statusText").value.trim() || "ปกติ", w: W - 92 - 840 - 48 }
+      ];
+      let sx = 46;
+      for (const s of stats) {
+        ctx.fillStyle = maroon;
+        roundRect(ctx, sx, sy, s.w, sh, 28); ctx.fill();
+        ctx.strokeStyle = goldLight; ctx.lineWidth = 4; ctx.stroke();
+        drawFittedText(ctx, s.k, sx + s.w / 2, sy + 48, s.w - 28, 34, "700", "#ffffff", "center");
+        drawFittedText(ctx, s.v, sx + s.w / 2, sy + 118, s.w - 28, 54, "800", "#ffe7a3", "center");
+        sx += s.w + 24;
+      }
+
+      // Remarks (balanced left padding or centered)
+      const ry = 1492, rh = H - ry - 44;
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, 46, ry, W - 92, rh, 28); ctx.fill();
+      ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.stroke();
+
+      const strandedText = `ผู้โดยสารตกค้าง: ${$("stranded").value.trim() || "ไม่มี"}`;
+      const incidentsText = `เหตุผิดปกติและการแก้ไข: ${$("incidents").value.trim() || "ไม่มี"}`;
+
+      const boxPadX = 110;
+      const maxTextW = W - 92 - boxPadX * 2;
+      let lineFont = 48;
+      let lineGap = 68;
+      let lines = [
+        ...wrapLines(ctx, strandedText, maxTextW, lineFont, "700"),
+        ...wrapLines(ctx, incidentsText, maxTextW, lineFont, "700")
+      ];
+      while (lines.length * lineGap > rh - 76 && lineFont > 32) {
+        lineFont -= 2;
+        lineGap = Math.round(lineFont * 1.42);
+        lines = [
+          ...wrapLines(ctx, strandedText, maxTextW, lineFont, "700"),
+          ...wrapLines(ctx, incidentsText, maxTextW, lineFont, "700")
+        ];
+      }
+
+      const blockH = lines.length * lineGap;
+      let ly = ry + (rh - blockH) / 2 + lineGap / 2;
+      const isCenter = state.remarksAlign === "center";
+      const textX = isCenter ? W / 2 : 46 + boxPadX;
+
+      for (const line of lines) {
+        if (ly > ry + rh - 36) break;
+        drawFittedText(ctx, line, textX, ly, maxTextW, lineFont, "700", "#1e1b18", isCenter ? "center" : "left", 30);
+        ly += lineGap;
+      }
+
+      const link = document.createElement("a");
+      const st = ($("station").value.trim() || "สถานี").replace(/[\\/:*?"<>|]+/g, "_");
+      const tr = ($("trainNo").value.trim() || "ขบวน").replace(/[\\/:*?"<>|]+/g, "_");
+      link.download = `รายงานสภาพการโดยสาร_${st}_${tr}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    $("btnExport").addEventListener("click", exportPng);
+    syncPreview();
+  </script>
+</body>
+</html>
