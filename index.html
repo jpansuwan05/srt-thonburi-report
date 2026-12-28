@@ -318,11 +318,11 @@
       <div class="grid-2">
         <div class="field">
           <label for="photoStation">รูปภาพรวมสถานี</label>
-          <input type="file" id="photoStation" accept="image/*" capture="environment" />
+          <input type="file" id="photoStation" accept="image/*" />
         </div>
         <div class="field">
           <label for="photoPassengers">รูปผู้โดยสารขึ้น-ลง</label>
-          <input type="file" id="photoPassengers" accept="image/*" capture="environment" />
+          <input type="file" id="photoPassengers" accept="image/*" />
         </div>
       </div>
 
@@ -473,7 +473,6 @@
       return c.toDataURL("image/png");
     }
 
-    // โหลดไฟล์ logo.png จากโฟลเดอร์เดียวกันบน GitHub อัตโนมัติ
     function initLogo() {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -649,7 +648,6 @@
       ctx.strokeStyle = gold; ctx.lineWidth = 10;
       ctx.strokeRect(18, 18, W - 36, H - 36);
 
-      // Header
       const hx = 46, hy = 46, hw = W - 92, hh = 248;
       const grad = ctx.createLinearGradient(0, hy, 0, hy + hh);
       grad.addColorStop(0, maroon); grad.addColorStop(1, maroonDark);
@@ -673,7 +671,6 @@
       drawFittedText(ctx, "ช่วงเทศกาลปีใหม่ 2570", tx + tw / 2, hy + 132, tw, 82, "800", "#ffe7a3", "center");
       drawFittedText(ctx, "งานเดินรถแขวงธนบุรี", tx + tw / 2, hy + 204, tw, 48, "700", "#ffffff", "center");
 
-      // Meta pills
       const station = $("station").value.trim() || "-";
       const dateText = $("dateText").value.trim() || "-";
       const trainNo = $("trainNo").value.trim() || "-";
@@ -719,7 +716,6 @@
       drawPill(738, 322, 656, 104, "วันที่", dateText);
       drawCenteredTrainPill(320, 446, 800, 104, "ขบวน", trainNo);
 
-      // Photos
       const py = 574, ph = 690, gap = 36, pw = (W - 92 - gap) / 2;
       function drawPhotoBox(x, img, label) {
         ctx.save();
@@ -738,7 +734,6 @@
       drawPhotoBox(46, state.photoStationImg, "รูปภาพรวมสถานี");
       drawPhotoBox(46 + pw + gap, state.photoPassengersImg, "รูปผู้โดยสารขึ้น-ลง");
 
-      // Stats
       const sy = 1292, sh = 172;
       const stats = [
         { k: "ผู้โดยสารขึ้น", v: `${$("boarding").value.trim() || "0"} คน`, w: 420 },
@@ -755,7 +750,6 @@
         sx += s.w + 24;
       }
 
-      // Remarks
       const ry = 1492, rh = H - ry - 44;
       ctx.fillStyle = "#ffffff";
       roundRect(ctx, 46, ry, W - 92, rh, 28); ctx.fill();
