@@ -668,15 +668,31 @@
     });
 
     function drawFittedText(ctx, text, x, y, maxW, fontSize, weight = "700", color = "#1e1b18", align = "left", minSize = 24) {
-      let size = fontSize;
-      ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color;
-      do {
-        ctx.font = `${weight} ${size}px 'Noto Sans Thai', 'Noto Sans', Arial, sans-serif`;
-        if (ctx.measureText(text).width <= maxW || size <= minSize) break;
-        size = Math.max(minSize, size - 2);
-      } while (true);
-      // Canvas maxWidth is the final guard for an unusually long single-line field.
-      ctx.fillText(text, x, y, maxW);
+      if (!text || maxW <= 0) return;
+      ctx.save();
+      try {
+        let size = fontSize;
+        let width = 0;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = color;
+        do {
+          ctx.font = `${weight} ${size}px 'Noto Sans Thai', 'Noto Sans', Arial, sans-serif`;
+          width = ctx.measureText(text).width;
+          if (width <= maxW || size <= minSize) break;
+          size = Math.max(minSize, size - 2);
+        } while (true);
+        // Compute alignment explicitly; avoid browser-specific fillText(..., maxWidth) alignment.
+        const scaleX = width > maxW ? maxW / width : 1;
+        const fittedWidth = width * scaleX;
+        const left = align === "center" ? x - fittedWidth / 2
+          : align === "right" || align === "end" ? x - fittedWidth : x;
+        ctx.translate(left, y);
+        if (scaleX < 1) ctx.scale(scaleX, 1);
+        ctx.fillText(text, 0, 0);
+      } finally {
+        ctx.restore();
+      }
     }
 
     const wordSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("th", {granularity:"word"}) : null;
