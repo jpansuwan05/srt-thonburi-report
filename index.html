@@ -125,7 +125,7 @@
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #3a322c; }
 
-    input[type="text"], input[type="number"], textarea {
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #cbbda8;
@@ -159,152 +159,45 @@
     }
 
     .sheet {
-      width: 100%;
-      max-width: 540px;
-      aspect-ratio: 3 / 4;
-      position: relative;
-      background: var(--cream);
-      border: 3px solid var(--gold);
-      box-shadow: 0 12px 30px rgba(0,0,0,.18);
-      overflow: hidden;
-      cursor: zoom-in;
+      width: 100%; max-width: 540px; aspect-ratio: 3 / 4;
+      background: var(--cream); box-shadow: 0 12px 30px rgba(0,0,0,.18);
+      cursor: zoom-in; overflow: hidden; border: 0; border-radius: 0;
+      padding: 0; display: block;
     }
-
-    .layer {
-      position: relative;
-      z-index: 2;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      padding: 3%;
-      gap: 2%;
+    .sheet canvas { display: block; width: 100%; height: auto; }
+    .grid-2 > * { min-width: 0; }
+    .photo-editor {
+      margin-top: 10px; padding: 10px; border: 1px solid var(--border);
+      border-radius: 12px; background: #fcfaf5;
     }
-
-    .header-box {
-      background: linear-gradient(180deg, var(--maroon) 0%, var(--maroon-dark) 100%);
-      border: 2px solid var(--gold-light);
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: grid;
-      grid-template-columns: 78px 1fr;
-      align-items: center;
-      gap: 12px;
-      color: #fff;
+    .photo-editor[hidden] { display: none; }
+    .crop-canvas {
+      display: block; width: 100%; max-width: 220px; height: auto;
+      margin: 0 auto 8px; border-radius: 7px; background: #efe7d6;
+      touch-action: none; cursor: grab;
     }
-
-    .emblem-slot {
-      width: 78px;
-      height: 78px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(215, 190, 136, .75);
-      background: rgba(0,0,0,.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 4px;
+    .crop-canvas:active { cursor: grabbing; }
+    .crop-controls { display: grid; gap: 6px; }
+    .crop-controls label { font-size: 12px; margin: 0; }
+    .crop-controls input[type="range"] { width: 100%; margin: 0; accent-color: var(--maroon); }
+    .crop-controls select { font-size: 13px; padding: 6px 8px; }
+    .crop-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .crop-actions button { font-size: 12px; padding: 7px 10px; background:#f5efe4; color:var(--maroon-dark); border:1px solid var(--gold-light); }
+    .photo-help, .photo-error { font-size: 12px; margin: 6px 0 0; line-height: 1.5; }
+    .photo-help { color: var(--muted); }
+    .photo-error, .report-warning { color: #9b2725; }
+    .report-warning { width:100%; padding:10px 12px; border:1px solid #e4a9a6; border-radius:10px; background:#fff0ef; font-size:13px; }
+    .report-warning[hidden] { display:none; }
+    .chip.active[data-val="ปกติ"] { background:#246546; border-color:#246546; color:#fff; }
+    .chip.active[data-val="ปานกลาง"] { background:#e9c457; border-color:#b39252; color:#493600; }
+    .chip.active[data-val="หนาแน่น"] { background:#b85e20; border-color:#b85e20; color:#fff; }
+    .chip.active[data-val="หนาแน่นมาก"] { background:#a31e2d; border-color:#a31e2d; color:#fff; }
+    @media (max-width: 520px) {
+      .photo-grid { grid-template-columns: 1fr; }
+      .layout { padding:0 10px 24px; margin-top:12px; }
+      .panel { padding:12px; }
+      .topbar { position:static; }
     }
-    .emblem-slot img { width: 100%; height: 100%; object-fit: contain; }
-
-    .header-title { text-align: center; line-height: 1.2; }
-    .header-title .sub { font-size: clamp(13px, 2.3vw, 16px); font-weight: 700; }
-    .header-title .main { font-size: clamp(19px, 3.9vw, 28px); font-weight: 800; color: #ffe7a3; }
-    .header-title .dept { font-size: clamp(14px, 2.5vw, 18px); font-weight: 700; }
-
-    .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .pill-box {
-      border: 2px solid var(--gold);
-      border-radius: 999px;
-      padding: 6px 14px;
-      background: #fff;
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-height: 42px;
-    }
-    .pill-box.center {
-      width: 68%;
-      margin: 0 auto;
-      justify-content: center;
-      gap: 12px;
-    }
-    .pill-label { font-weight: 800; color: var(--maroon); font-size: clamp(13px, 2.5vw, 16px); white-space: nowrap; }
-    .pill-val {
-      flex: 1;
-      border-bottom: 1.5px solid var(--gold);
-      font-weight: 700;
-      font-size: clamp(14px, 2.6vw, 17px);
-      padding: 0 4px 2px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .pill-box.center .pill-val {
-      flex: 0 1 auto;
-      min-width: 110px;
-      text-align: center;
-    }
-
-    .photos-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
-    .photo-card {
-      border: 2.5px solid var(--gold);
-      border-radius: 10px;
-      background: #efe7d6;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 8px;
-    }
-    .photo-card img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .photo-tag {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(79, 13, 19, .84);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-align: center;
-      padding: 3px 6px;
-      z-index: 2;
-    }
-
-    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px; }
-    .stat-card {
-      border-radius: 12px;
-      padding: 7px 10px;
-      background: var(--maroon);
-      color: #fff;
-      text-align: center;
-      border: 1.5px solid var(--gold-light);
-    }
-    .stat-card .k { font-size: 11.5px; opacity: .94; }
-    .stat-card .v { font-size: clamp(15px, 3vw, 22px); font-weight: 800; color: #ffe7a3; margin-top: 2px; }
-
-    .remarks-box {
-      border: 2px solid var(--gold);
-      border-radius: 14px;
-      background: #fff;
-      padding: 12px 18px;
-      font-size: clamp(14px, 2.6vw, 17px);
-      line-height: 1.55;
-      min-height: 118px;
-      overflow-wrap: anywhere;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .remarks-box.align-center { text-align: center; }
-    .remarks-box strong { color: var(--maroon); }
     .hint { font-size: 12px; color: var(--muted); text-align: center; }
 
     .fs-modal {
@@ -377,11 +270,21 @@
       <div class="grid-2">
         <div class="field">
           <label for="station">สถานี</label>
-          <input type="text" id="station" placeholder="เช่น นครปฐม" />
+          <select id="station">
+            <option value="" selected disabled>เลือกสถานี</option>
+            <option value="ธนบุรี">ธนบุรี</option>
+            <option value="บางบำหรุ">บางบำหรุ</option>
+            <option value="ศาลายา">ศาลายา</option>
+            <option value="นครปฐม">นครปฐม</option>
+            <option value="ราชบุรี">ราชบุรี</option>
+            <option value="เพชรบุรี">เพชรบุรี</option>
+            <option value="หัวหิน">หัวหิน</option>
+            <option value="กาญจนบุรี">กาญจนบุรี</option>
+          </select>
         </div>
         <div class="field">
           <label for="dateText">วันที่</label>
-          <input type="text" id="dateText" value="28 ธ.ค. 2569" />
+          <input type="text" id="dateText" placeholder="วันที่ปัจจุบัน" />
         </div>
       </div>
 
@@ -390,14 +293,52 @@
         <input type="text" id="trainNo" placeholder="เช่น 37/45" />
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2 photo-grid">
         <div class="field">
           <label for="photoStation">รูปภาพรวมสถานี</label>
           <input type="file" id="photoStation" accept="image/*" />
+          <p class="photo-error" id="photoStationError" role="status" hidden></p>
+          <div class="photo-editor" id="photoStationEditor" hidden>
+            <canvas class="crop-canvas" id="photoStationCrop" width="328" height="345" aria-label="ตัวอย่างภาพที่ครอบตัด"></canvas>
+            <p class="photo-help">ลากภาพเพื่อจัดตำแหน่ง หรือใช้แถบเลื่อน</p>
+            <div class="crop-controls">
+              <label for="photoStationMode">รูปแบบภาพ</label>
+              <select id="photoStationMode"><option value="cover">เต็มกรอบ (ครอบตัด)</option><option value="contain">แสดงภาพทั้งหมด</option></select>
+              <label for="photoStationZoom">ซูม <output id="photoStationZoomValue">100%</output></label>
+              <input id="photoStationZoom" type="range" min="100" max="300" step="5" value="100" />
+              <label for="photoStationX">ตำแหน่งแนวนอน</label>
+              <input id="photoStationX" type="range" min="0" max="100" step="1" value="50" />
+              <label for="photoStationY">ตำแหน่งแนวตั้ง</label>
+              <input id="photoStationY" type="range" min="0" max="100" step="1" value="50" />
+            </div>
+            <div class="crop-actions">
+              <button type="button" id="photoStationResetCrop">คืนค่าภาพ</button>
+              <button type="button" id="photoStationRemove">นำรูปออก</button>
+            </div>
+          </div>
         </div>
         <div class="field">
           <label for="photoPassengers">รูปผู้โดยสารขึ้น-ลง</label>
           <input type="file" id="photoPassengers" accept="image/*" />
+          <p class="photo-error" id="photoPassengersError" role="status" hidden></p>
+          <div class="photo-editor" id="photoPassengersEditor" hidden>
+            <canvas class="crop-canvas" id="photoPassengersCrop" width="328" height="345" aria-label="ตัวอย่างภาพที่ครอบตัด"></canvas>
+            <p class="photo-help">ลากภาพเพื่อจัดตำแหน่ง หรือใช้แถบเลื่อน</p>
+            <div class="crop-controls">
+              <label for="photoPassengersMode">รูปแบบภาพ</label>
+              <select id="photoPassengersMode"><option value="cover">เต็มกรอบ (ครอบตัด)</option><option value="contain">แสดงภาพทั้งหมด</option></select>
+              <label for="photoPassengersZoom">ซูม <output id="photoPassengersZoomValue">100%</output></label>
+              <input id="photoPassengersZoom" type="range" min="100" max="300" step="5" value="100" />
+              <label for="photoPassengersX">ตำแหน่งแนวนอน</label>
+              <input id="photoPassengersX" type="range" min="0" max="100" step="1" value="50" />
+              <label for="photoPassengersY">ตำแหน่งแนวตั้ง</label>
+              <input id="photoPassengersY" type="range" min="0" max="100" step="1" value="50" />
+            </div>
+            <div class="crop-actions">
+              <button type="button" id="photoPassengersResetCrop">คืนค่าภาพ</button>
+              <button type="button" id="photoPassengersRemove">นำรูปออก</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -435,69 +376,10 @@
     </section>
 
     <section class="panel preview-wrap">
-      <div class="sheet" id="sheet" title="แตะเพื่อดูเต็มจอ">
-        <div class="layer">
-          <div class="header-box">
-            <div class="emblem-slot">
-              <img id="emblemPreview" alt="ตราสัญลักษณ์การรถไฟแห่งประเทศไทย" />
-            </div>
-            <div class="header-title">
-              <div class="sub">รายงานสภาพการโดยสาร</div>
-              <div class="main">ช่วงเทศกาลปีใหม่ 2570</div>
-              <div class="dept">งานเดินรถแขวงธนบุรี</div>
-            </div>
-          </div>
-
-          <div class="meta-row">
-            <div class="pill-box">
-              <span class="pill-label">สถานี</span>
-              <span class="pill-val" id="pStation">-</span>
-            </div>
-            <div class="pill-box">
-              <span class="pill-label">วันที่</span>
-              <span class="pill-val" id="pDate">-</span>
-            </div>
-          </div>
-
-          <div class="pill-box center">
-            <span class="pill-label">ขบวน</span>
-            <span class="pill-val" id="pTrain">-</span>
-          </div>
-
-          <div class="photos-row">
-            <div class="photo-card">
-              <img id="pPhotoStation" alt="รูปภาพรวมสถานี" hidden />
-              <span id="phStation" style="color:#6b625b;font-weight:700;">รูปภาพรวมสถานี</span>
-              <div class="photo-tag">รูปภาพรวมสถานี</div>
-            </div>
-            <div class="photo-card">
-              <img id="pPhotoPassengers" alt="รูปผู้โดยสารขึ้น-ลง" hidden />
-              <span id="phPassengers" style="color:#6b625b;font-weight:700;">รูปผู้โดยสารขึ้น-ลง</span>
-              <div class="photo-tag">รูปผู้โดยสารขึ้น-ลง</div>
-            </div>
-          </div>
-
-          <div class="stats-row">
-            <div class="stat-card">
-              <div class="k">ผู้โดยสารขึ้น</div>
-              <div class="v" id="pBoarding">0 คน</div>
-            </div>
-            <div class="stat-card">
-              <div class="k">ผู้โดยสารลง</div>
-              <div class="v" id="pAlighting">0 คน</div>
-            </div>
-            <div class="stat-card">
-              <div class="k">สภาพการโดยสาร</div>
-              <div class="v" id="pStatus">ปกติ</div>
-            </div>
-          </div>
-
-          <div class="remarks-box" id="remarksBox">
-            <div><strong>ผู้โดยสารตกค้าง:</strong> <span id="pStranded">ไม่มี</span></div>
-            <div><strong>เหตุการณ์/แก้ไข:</strong> <span id="pIncidents">ปกติ</span></div>
-          </div>
-        </div>
-      </div>
+      <button type="button" class="sheet" id="sheet" title="แตะเพื่อดูเต็มจอ" aria-label="เปิดภาพรายงานเต็มจอ">
+        <canvas id="reportPreview" width="720" height="960" aria-label="ตัวอย่างรายงานสภาพการโดยสาร"></canvas>
+      </button>
+      <div id="reportWarning" class="report-warning" role="alert" hidden></div>
       <div class="hint">แตะที่ใบรายงานหรือกด "ดูเต็มจอ" เพื่อแคปหน้าจอได้ทันที</div>
     </section>
   </main>
@@ -515,11 +397,33 @@
     const $ = (id) => document.getElementById(id);
 
     const state = {
-      emblemDataUrl: null,
-      photoStationImg: null,
-      photoPassengersImg: null,
+      emblem: null,
+      photos: {
+        photoStation: { img:null, mode:"cover", zoom:1, x:50, y:50, revision:0, loading:false },
+        photoPassengers: { img:null, mode:"cover", zoom:1, x:50, y:50, revision:0, loading:false }
+      },
       remarksAlign: "left"
     };
+
+    // Use Thailand time, regardless of the device timezone.
+    const reportDateFormatter = new Intl.DateTimeFormat("th-TH-u-ca-buddhist-nu-latn", {
+      timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric"
+    });
+    let lastAutoDate = "";
+
+    function updateReportDate(force = false) {
+      const today = reportDateFormatter.format(new Date());
+      const field = $("dateText");
+      // Keep manually entered dates for retrospective reports.
+      if (force || !field.value.trim() || field.value === lastAutoDate) {
+        if (field.value !== today) {
+          field.value = today;
+          lastAutoDate = today;
+          syncPreview();
+        }
+      }
+      lastAutoDate = today;
+    }
 
     function detectLineInAppBrowser() {
       const ua = navigator.userAgent || "";
@@ -535,10 +439,10 @@
       ctx.strokeStyle = "#ffe7a3"; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(80, 80, 62, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 22px 'Noto Sans Thai', sans-serif";
+      ctx.font = "700 22px 'Noto Sans Thai', 'Noto Sans', Arial, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("ร.ฟ.ท.", 80, 80);
-      return c.toDataURL("image/png");
+      return c;
     }
 
     function keyOutBlackToWhiteEmblem(img, threshold = 48) {
@@ -561,68 +465,170 @@
         }
       }
       ctx.putImageData(imageData, 0, 0);
-      return c.toDataURL("image/png");
+      return c;
     }
 
     function initLogo() {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        try {
-          state.emblemDataUrl = keyOutBlackToWhiteEmblem(img, 48);
-        } catch (err) {
-          state.emblemDataUrl = "./logo.png";
-        }
-        syncPreview();
-      };
-      img.onerror = () => {
-        state.emblemDataUrl = createFallbackEmblem();
-        syncPreview();
-      };
-      img.src = "./logo.png";
+      state.emblem = createFallbackEmblem();
+      return new Promise(resolve => {
+        const img = new Image();
+        const finish = () => { syncPreview(); resolve(); };
+        img.onload = () => {
+          try { state.emblem = keyOutBlackToWhiteEmblem(img, 48); }
+          catch (err) { /* keep safe fallback */ }
+          finish();
+        };
+        img.onerror = finish;
+        img.src = "./logo.png";
+      });
     }
 
     function loadImageFromFile(file) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => resolve({ img, dataUrl: reader.result });
-          img.onerror = reject;
-          img.src = reader.result;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          if (!img.naturalWidth || !img.naturalHeight) { reject(new Error("Invalid image")); return; }
+          resolve(img);
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Invalid image")); };
+        img.src = url;
       });
     }
 
+    const PHOTO_W = 656, PHOTO_H = 690;
+    let previewPending = false;
+    let logoReady = Promise.resolve();
+
+    function setWarning(message) {
+      $("reportWarning").textContent = message || "";
+      $("reportWarning").hidden = !message;
+    }
+
     function syncPreview() {
-      const station = $("station").value.trim() || "-";
-      const dateText = $("dateText").value.trim() || "-";
-      const trainNo = $("trainNo").value.trim() || "-";
-      const boarding = $("boarding").value.trim() || "0";
-      const alighting = $("alighting").value.trim() || "0";
       const statusText = $("statusText").value.trim() || "ปกติ";
-      const stranded = $("stranded").value.trim() || "ไม่มี";
-      const incidents = $("incidents").value.trim() || "ปกติ";
-
-      $("pStation").textContent = station;
-      $("pDate").textContent = dateText;
-      $("pTrain").textContent = trainNo;
-      $("pBoarding").textContent = `${boarding} คน`;
-      $("pAlighting").textContent = `${alighting} คน`;
-      $("pStatus").textContent = statusText;
-      $("pStranded").textContent = stranded;
-      $("pIncidents").textContent = incidents;
-
-      $("remarksBox").classList.toggle("align-center", state.remarksAlign === "center");
       $("btnAlign").textContent = `จัดกล่องล่าง: ${state.remarksAlign === "center" ? "กึ่งกลาง" : "ชิดซ้าย"}`;
-
-      $("emblemPreview").src = state.emblemDataUrl || createFallbackEmblem();
-
-      document.querySelectorAll("#statusChips .chip").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.val === statusText);
+      document.querySelectorAll("#statusChips .chip").forEach(btn => {
+        const active = btn.dataset.val === statusText;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
       });
+      if (!previewPending) {
+        previewPending = true;
+        requestAnimationFrame(() => {
+          previewPending = false;
+          try {
+            const layout = drawReport($("reportPreview"));
+            setWarning(layout.overflow ? "ข้อความเหตุการณ์ยาวเกินพื้นที่รายงาน กรุณาย่อข้อความก่อนส่งออก เพื่อไม่ให้ข้อมูลตกหล่น" : "");
+          } catch(err) {
+            console.error(err);
+            setWarning("ไม่สามารถแสดงตัวอย่างรายงานได้ กรุณาลองใหม่");
+          }
+        });
+      }
+    }
+
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    function photoGeometry(photo, w, h) {
+      const iw = photo.img.naturalWidth || photo.img.width;
+      const ih = photo.img.naturalHeight || photo.img.height;
+      if (photo.mode === "contain") {
+        const imageH = h * (PHOTO_H - 62) / PHOTO_H; // Reserve the caption strip in full-image mode.
+        const scale = Math.min(w / iw, imageH / ih);
+        return { contain:true, dw:iw*scale, dh:ih*scale, imageH };
+      }
+      const scale = Math.max(w / iw, h / ih) * photo.zoom;
+      const sw = Math.min(iw, w / scale), sh = Math.min(ih, h / scale);
+      const maxX = Math.max(0, iw-sw), maxY = Math.max(0, ih-sh);
+      return { contain:false, sw, sh, maxX, maxY, sx:maxX*photo.x/100, sy:maxY*photo.y/100 };
+    }
+
+    function drawPhotoImage(ctx, photo, x, y, w, h) {
+      if (!photo.img) return;
+      const g = photoGeometry(photo,w,h);
+      if (g.contain) ctx.drawImage(photo.img,x+(w-g.dw)/2,y+(g.imageH-g.dh)/2,g.dw,g.dh);
+      else ctx.drawImage(photo.img,g.sx,g.sy,g.sw,g.sh,x,y,w,h);
+    }
+
+    function refreshPhotoEditor(id) {
+      const photo = state.photos[id], editor = $(id+"Editor");
+      editor.hidden = !photo.img;
+      $(id+"Mode").value = photo.mode;
+      $(id+"Zoom").value = Math.round(photo.zoom*100);
+      $(id+"ZoomValue").textContent = Math.round(photo.zoom*100)+"%";
+      $(id+"X").value = photo.x;
+      $(id+"Y").value = photo.y;
+      $(id+"Zoom").disabled = !photo.img || photo.mode === "contain";
+      const g = photo.img ? photoGeometry(photo, PHOTO_W, PHOTO_H) : {};
+      $(id+"X").disabled = !photo.img || photo.mode === "contain" || g.maxX < .01;
+      $(id+"Y").disabled = !photo.img || photo.mode === "contain" || g.maxY < .01;
+      const c = $(id+"Crop"), ctx = c.getContext("2d");
+      ctx.fillStyle="#efe7d6"; ctx.fillRect(0,0,c.width,c.height);
+      if (photo.img) {
+        drawPhotoImage(ctx,photo,0,0,c.width,c.height);
+        ctx.fillStyle="rgba(79,13,19,.85)"; ctx.fillRect(0,c.height-31,c.width,31);
+        drawFittedText(ctx,id==="photoStation"?"รูปภาพรวมสถานี":"รูปผู้โดยสารขึ้น-ลง",c.width/2,c.height-15.5,c.width-12,15,"700","#ffffff","center",12);
+      }
+      syncPreview();
+    }
+
+    function resetCrop(id) {
+      Object.assign(state.photos[id],{mode:"cover",zoom:1,x:50,y:50});
+      refreshPhotoEditor(id);
+    }
+
+    function removePhoto(id) {
+      const p = state.photos[id];
+      p.revision++; p.loading=false; p.img=null;
+      $(id).value="";
+      $(id+"Error").textContent=""; $(id+"Error").hidden=true;
+      resetCrop(id);
+    }
+
+    for (const id of Object.keys(state.photos)) {
+      const p = state.photos[id];
+      $(id).addEventListener("change", async e => {
+        const file=e.target.files?.[0];
+        if (!file) return;
+        const revision=++p.revision;
+        p.loading=true;
+        const error=$(id+"Error");
+        error.hidden=false; error.textContent="กำลังโหลดภาพ…";
+        try {
+          const img=await loadImageFromFile(file);
+          if (revision!==p.revision) return;
+          p.img=img; error.hidden=true; error.textContent="";
+          resetCrop(id);
+        } catch(err) {
+          if (revision!==p.revision) return;
+          e.target.value="";
+          error.hidden=false; error.textContent=p.img?"เปิดรูปใหม่ไม่ได้ ระบบยังใช้รูปเดิม":"เปิดรูปไม่ได้ กรุณาเลือกรูป JPG หรือ PNG";
+        } finally {
+          if (revision===p.revision) { p.loading=false; syncPreview(); }
+        }
+      });
+      $(id+"Mode").addEventListener("change",e=>{p.mode=e.target.value; refreshPhotoEditor(id);});
+      $(id+"Zoom").addEventListener("input",e=>{p.zoom=Number(e.target.value)/100; refreshPhotoEditor(id);});
+      $(id+"X").addEventListener("input",e=>{p.x=Number(e.target.value); refreshPhotoEditor(id);});
+      $(id+"Y").addEventListener("input",e=>{p.y=Number(e.target.value); refreshPhotoEditor(id);});
+      $(id+"ResetCrop").addEventListener("click",()=>resetCrop(id));
+      $(id+"Remove").addEventListener("click",()=>removePhoto(id));
+      const c=$(id+"Crop");
+      let drag=null;
+      c.addEventListener("pointerdown",e=>{
+        if (!p.img || p.mode!=="cover") return;
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX:p.x,panY:p.y};
+        c.setPointerCapture(e.pointerId);
+      });
+      c.addEventListener("pointermove",e=>{
+        if (!drag || drag.id!==e.pointerId || !p.img || p.mode!=="cover") return;
+        const g=photoGeometry(p,PHOTO_W,PHOTO_H), r=c.getBoundingClientRect();
+        if (g.maxX>.01) p.x=clamp(drag.panX-(e.clientX-drag.x)*g.sw/r.width/g.maxX*100,0,100);
+        if (g.maxY>.01) p.y=clamp(drag.panY-(e.clientY-drag.y)*g.sh/r.height/g.maxY*100,0,100);
+        refreshPhotoEditor(id);
+      });
+      for (const evt of ["pointerup","pointercancel","lostpointercapture"]) c.addEventListener(evt,()=>{drag=null;});
     }
 
     $("btnCopyUrl").addEventListener("click", async () => {
@@ -640,26 +646,6 @@
       syncPreview();
     });
 
-    $("photoStation").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const { img, dataUrl } = await loadImageFromFile(file);
-      state.photoStationImg = img;
-      $("pPhotoStation").src = dataUrl;
-      $("pPhotoStation").hidden = false;
-      $("phStation").hidden = true;
-    });
-
-    $("photoPassengers").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const { img, dataUrl } = await loadImageFromFile(file);
-      state.photoPassengersImg = img;
-      $("pPhotoPassengers").src = dataUrl;
-      $("pPhotoPassengers").hidden = false;
-      $("phPassengers").hidden = true;
-    });
-
     document.querySelectorAll("#statusChips .chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         $("statusText").value = btn.dataset.val;
@@ -673,60 +659,67 @@
 
     $("btnReset").addEventListener("click", () => {
       ["station", "trainNo", "boarding", "alighting"].forEach((id) => ($(id).value = ""));
-      $("dateText").value = "28 ธ.ค. 2569";
+      updateReportDate(true);
       $("statusText").value = "ปกติ";
       $("stranded").value = "ไม่มี";
       $("incidents").value = "ปกติ";
-      state.photoStationImg = null;
-      state.photoPassengersImg = null;
-      $("pPhotoStation").hidden = true;
-      $("pPhotoPassengers").hidden = true;
-      $("phStation").hidden = false;
-      $("phPassengers").hidden = false;
+      for (const id of Object.keys(state.photos)) removePhoto(id);
       syncPreview();
     });
 
-    function drawCoverImage(ctx, img, x, y, w, h) {
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
-      const scale = Math.max(w / iw, h / ih);
-      const sw = w / scale, sh = h / scale;
-      ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
-    }
-
     function drawFittedText(ctx, text, x, y, maxW, fontSize, weight = "700", color = "#1e1b18", align = "left", minSize = 24) {
       let size = fontSize;
-      ctx.textAlign = align;
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = color;
-      while (size > minSize) {
-        ctx.font = `${weight} ${size}px 'Noto Sans Thai', sans-serif`;
-        if (ctx.measureText(text).width <= maxW) break;
-        size -= 2;
-      }
-      ctx.fillText(text, x, y);
+      ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color;
+      do {
+        ctx.font = `${weight} ${size}px 'Noto Sans Thai', 'Noto Sans', Arial, sans-serif`;
+        if (ctx.measureText(text).width <= maxW || size <= minSize) break;
+        size = Math.max(minSize, size - 2);
+      } while (true);
+      // Canvas maxWidth is the final guard for an unusually long single-line field.
+      ctx.fillText(text, x, y, maxW);
     }
 
+    const wordSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("th", {granularity:"word"}) : null;
+    const graphemeSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("th", {granularity:"grapheme"}) : null;
+    function graphemes(text) {
+      return graphemeSegmenter ? [...graphemeSegmenter.segment(text)].map(s=>s.segment)
+        : text.match(/\P{M}\p{M}*|\p{M}+/gu) || [];
+    }
     function wrapLines(ctx, text, maxW, fontSize, weight = "700") {
-      ctx.font = `${weight} ${fontSize}px 'Noto Sans Thai', sans-serif`;
-      const paragraphs = String(text).split(/\r?\n/);
+      ctx.font = `${weight} ${fontSize}px 'Noto Sans Thai', 'Noto Sans', Arial, sans-serif`;
       const lines = [];
-      for (const p of paragraphs) {
-        const tokens = p.split(/(\s+)/);
+      for (const p of String(text).split(/\r?\n/)) {
         let current = "";
+        const tokens = wordSegmenter ? [...wordSegmenter.segment(p)].map(s=>s.segment) : graphemes(p);
+        const flush = () => { if (current.trim()) lines.push(current.trimEnd()); current=""; };
         for (const token of tokens) {
-          if (!token) continue;
-          const test = current + token;
-          if (ctx.measureText(test).width <= maxW || !current) {
-            current = test;
-          } else {
-            lines.push(current.trim());
-            current = token.trimStart();
+          if (!current && !token.trim()) continue;
+          if (ctx.measureText(current+token).width <= maxW) { current+=token; continue; }
+          flush();
+          if (!token.trim()) continue;
+          if (ctx.measureText(token).width <= maxW) { current=token.trimStart(); continue; }
+          for (const g of graphemes(token)) {
+            if (current && ctx.measureText(current+g).width > maxW) flush();
+            current+=g;
           }
         }
-        if (current.trim() !== "" || p === "") lines.push(current.trim());
+        const before=lines.length;
+        flush();
+        if (!p.trim() && lines.length===before) lines.push("");
       }
       return lines;
+    }
+
+    function layoutRemarks(ctx, strandedText, incidentsText, maxW, maxH) {
+      let result;
+      for (let size=48;size>=32;size-=2) {
+        const gap=Math.ceil(size*1.42);
+        const lines=[...wrapLines(ctx,strandedText,maxW,size),...wrapLines(ctx,incidentsText,maxW,size)];
+        result={size,gap,lines,overflow:lines.length*gap>maxH,
+          maxLines:Math.floor(maxH/gap)};
+        if (!result.overflow) return result;
+      }
+      return result;
     }
 
     function roundRect(ctx, x, y, w, h, r) {
@@ -734,14 +727,10 @@
       ctx.roundRect(x, y, w, h, r);
     }
 
-    async function renderReportCanvas() {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
+    function drawReport(canvas) {
       const W = 1440, H = 1920;
-      const canvas = document.createElement("canvas");
-      canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext("2d");
-
+      ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
       const maroon = "#6e151d", maroonDark = "#4f0d13", gold = "#b39252", goldLight = "#d7be88", cream = "#fcfaf5";
 
       ctx.fillStyle = cream;
@@ -760,11 +749,11 @@
       ctx.fillStyle = "rgba(0,0,0,0.22)";
       roundRect(ctx, ex, ey, es, es, 20); ctx.fill();
 
-      const emblemImg = new Image();
-      emblemImg.src = state.emblemDataUrl || createFallbackEmblem();
-      await new Promise((res) => { emblemImg.onload = res; emblemImg.onerror = res; });
-      const eScale = Math.min((es - 18) / (emblemImg.naturalWidth || 160), (es - 18) / (emblemImg.naturalHeight || 160));
-      const ew = (emblemImg.naturalWidth || 160) * eScale, eh = (emblemImg.naturalHeight || 160) * eScale;
+      const emblemImg = state.emblem || createFallbackEmblem();
+      const iw = emblemImg.naturalWidth || emblemImg.width;
+      const ih = emblemImg.naturalHeight || emblemImg.height;
+      const eScale = Math.min((es - 18) / iw, (es - 18) / ih);
+      const ew = iw * eScale, eh = ih * eScale;
       ctx.drawImage(emblemImg, ex + (es - ew) / 2, ey + (es - eh) / 2, ew, eh);
 
       const tx = ex + es + 24, tw = hw - (es + 76);
@@ -782,7 +771,7 @@
         ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.stroke();
 
         const labelSize = 46, valSize = 48;
-        ctx.font = `800 ${labelSize}px 'Noto Sans Thai', sans-serif`;
+        ctx.font = `800 ${labelSize}px 'Noto Sans Thai', 'Noto Sans', Arial, sans-serif`;
         ctx.fillStyle = maroon; ctx.textAlign = "left"; ctx.textBaseline = "middle";
         const lw = ctx.measureText(label).width;
         ctx.fillText(label, x + 36, y + h / 2);
@@ -792,37 +781,17 @@
         drawFittedText(ctx, value, vx, y + h / 2, vw, valSize, "700", "#1e1b18", "left", 30);
       }
 
-      function drawCenteredTrainPill(x, y, w, h, label, value) {
-        ctx.fillStyle = "#ffffff";
-        roundRect(ctx, x, y, w, h, h / 2); ctx.fill();
-        ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.stroke();
+      // Full-width station row gives long station names maximum space.
+      drawPill(46, 322, W - 92, 104, "สถานี", station);
+      drawPill(46, 446, 656, 104, "วันที่", dateText);
+      drawPill(738, 446, 656, 104, "ขบวน", trainNo);
 
-        const labelSize = 46, valSize = 48;
-        ctx.font = `800 ${labelSize}px 'Noto Sans Thai', sans-serif`;
-        const lw = ctx.measureText(label).width;
-        ctx.font = `700 ${valSize}px 'Noto Sans Thai', sans-serif`;
-        const gap = 26;
-        const vw = Math.min(w - 110 - lw - gap, Math.max(120, ctx.measureText(value).width));
-        const totalW = lw + gap + vw;
-        const startX = x + (w - totalW) / 2;
-
-        ctx.font = `800 ${labelSize}px 'Noto Sans Thai', sans-serif`;
-        ctx.fillStyle = maroon; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.fillText(label, startX, y + h / 2);
-
-        drawFittedText(ctx, value, startX + lw + gap + vw / 2, y + h / 2, vw, valSize, "700", "#1e1b18", "center", 30);
-      }
-
-      drawPill(46, 322, 656, 104, "สถานี", station);
-      drawPill(738, 322, 656, 104, "วันที่", dateText);
-      drawCenteredTrainPill(320, 446, 800, 104, "ขบวน", trainNo);
-
-      const py = 574, ph = 690, gap = 36, pw = (W - 92 - gap) / 2;
-      function drawPhotoBox(x, img, label) {
+      const py = 574, ph = PHOTO_H, gap = 36, pw = PHOTO_W;
+      function drawPhotoBox(x, photo, label) {
         ctx.save();
         roundRect(ctx, x, py, pw, ph, 22); ctx.clip();
         ctx.fillStyle = "#efe7d6"; ctx.fillRect(x, py, pw, ph);
-        if (img) drawCoverImage(ctx, img, x, py, pw, ph);
+        if (photo.img) drawPhotoImage(ctx, photo, x, py, pw, ph);
         else drawFittedText(ctx, label, x + pw / 2, py + ph / 2, pw - 40, 40, "700", "#6b625b", "center");
         ctx.fillStyle = "rgba(79, 13, 19, 0.85)";
         ctx.fillRect(x, py + ph - 62, pw, 62);
@@ -832,22 +801,30 @@
         roundRect(ctx, x, py, pw, ph, 22); ctx.stroke();
       }
 
-      drawPhotoBox(46, state.photoStationImg, "รูปภาพรวมสถานี");
-      drawPhotoBox(46 + pw + gap, state.photoPassengersImg, "รูปผู้โดยสารขึ้น-ลง");
+      drawPhotoBox(46, state.photos.photoStation, "รูปภาพรวมสถานี");
+      drawPhotoBox(46 + pw + gap, state.photos.photoPassengers, "รูปผู้โดยสารขึ้น-ลง");
 
       const sy = 1292, sh = 172;
+      const status = $("statusText").value.trim() || "ปกติ";
+      const semantic = {
+        "ปกติ": {bg:"#246546", fg:"#ffffff"},
+        "ปานกลาง": {bg:"#e9c457", fg:"#493600"},
+        "หนาแน่น": {bg:"#b85e20", fg:"#ffffff"},
+        "หนาแน่นมาก": {bg:"#a31e2d", fg:"#ffffff"}
+      };
+      const statusStyle=Object.prototype.hasOwnProperty.call(semantic,status) ? semantic[status] : {bg:maroon,fg:"#ffe7a3"};
       const stats = [
-        { k: "ผู้โดยสารขึ้น", v: `${$("boarding").value.trim() || "0"} คน`, w: 420 },
-        { k: "ผู้โดยสารลง", v: `${$("alighting").value.trim() || "0"} คน`, w: 420 },
-        { k: "สภาพการโดยสาร", v: $("statusText").value.trim() || "ปกติ", w: W - 92 - 840 - 48 }
+        { k: "ผู้โดยสารขึ้น", v: `${$("boarding").value.trim() || "0"} คน`, w: 420, bg:maroon, label:"#fff", fg:"#ffe7a3" },
+        { k: "ผู้โดยสารลง", v: `${$("alighting").value.trim() || "0"} คน`, w: 420, bg:maroon, label:"#fff", fg:"#ffe7a3" },
+        { k: "สภาพการโดยสาร", v: status, w: W - 92 - 840 - 48, bg:statusStyle.bg, label:statusStyle.fg, fg:statusStyle.fg }
       ];
       let sx = 46;
       for (const s of stats) {
-        ctx.fillStyle = maroon;
+        ctx.fillStyle = s.bg;
         roundRect(ctx, sx, sy, s.w, sh, 28); ctx.fill();
         ctx.strokeStyle = goldLight; ctx.lineWidth = 4; ctx.stroke();
-        drawFittedText(ctx, s.k, sx + s.w / 2, sy + 48, s.w - 28, 34, "700", "#ffffff", "center");
-        drawFittedText(ctx, s.v, sx + s.w / 2, sy + 118, s.w - 28, 54, "800", "#ffe7a3", "center");
+        drawFittedText(ctx, s.k, sx + s.w / 2, sy + 48, s.w - 28, 34, "700", s.label, "center");
+        drawFittedText(ctx, s.v, sx + s.w / 2, sy + 118, s.w - 28, 54, "800", s.fg, "center");
         sx += s.w + 24;
       }
 
@@ -859,34 +836,36 @@
       const strandedText = `ผู้โดยสารตกค้าง: ${$("stranded").value.trim() || "ไม่มี"}`;
       const incidentsText = `เหตุการณ์/แก้ไข: ${$("incidents").value.trim() || "ปกติ"}`;
 
-      const boxPadX = 110;
+      const boxPadX = 66;
       const maxTextW = W - 92 - boxPadX * 2;
-      let lineFont = 48;
-      let lineGap = 68;
-      let lines = [
-        ...wrapLines(ctx, strandedText, maxTextW, lineFont, "700"),
-        ...wrapLines(ctx, incidentsText, maxTextW, lineFont, "700")
-      ];
-      while (lines.length * lineGap > rh - 76 && lineFont > 32) {
-        lineFont -= 2;
-        lineGap = Math.round(lineFont * 1.42);
-        lines = [
-          ...wrapLines(ctx, strandedText, maxTextW, lineFont, "700"),
-          ...wrapLines(ctx, incidentsText, maxTextW, lineFont, "700")
-        ];
-      }
-
-      const blockH = lines.length * lineGap;
-      let ly = ry + (rh - blockH) / 2 + lineGap / 2;
+      const layout = layoutRemarks(ctx,strandedText,incidentsText,maxTextW,rh-68);
+      const lines = layout.overflow
+        ? [...layout.lines.slice(0,Math.max(0,layout.maxLines-1)), "ข้อความยาวเกินพื้นที่ กรุณาย่อข้อความ"]
+        : layout.lines;
       const isCenter = state.remarksAlign === "center";
-      const textX = isCenter ? W / 2 : 46 + boxPadX;
-
-      for (const line of lines) {
-        if (ly > ry + rh - 36) break;
-        drawFittedText(ctx, line, textX, ly, maxTextW, lineFont, "700", "#1e1b18", isCenter ? "center" : "left", 30);
-        ly += lineGap;
+      const textX = isCenter ? W/2 : 46+boxPadX;
+      let ly = ry+(rh-lines.length*layout.gap)/2+layout.gap/2;
+      ctx.save(); roundRect(ctx,46,ry,W-92,rh,28); ctx.clip();
+      for (let i=0;i<lines.length;i++) {
+        drawFittedText(ctx,lines[i],textX,ly,maxTextW,layout.size,"700",
+          layout.overflow && i===lines.length-1 ? "#a31e2d" : "#1e1b18",
+          isCenter?"center":"left",layout.size);
+        ly+=layout.gap;
       }
+      ctx.restore();
+      return layout;
+    }
 
+    async function renderReportCanvas() {
+      updateReportDate();
+      if (Object.values(state.photos).some(p=>p.loading)) throw new Error("กรุณารอให้โหลดภาพเสร็จก่อน");
+      if (document.fonts?.ready) await document.fonts.ready;
+      await logoReady;
+      if (Object.values(state.photos).some(p=>p.loading)) throw new Error("กรุณารอให้โหลดภาพเสร็จก่อน");
+      const canvas=document.createElement("canvas");
+      canvas.width=1440; canvas.height=1920;
+      const layout=drawReport(canvas);
+      if (layout.overflow) throw new Error("ข้อความเหตุการณ์ยาวเกินพื้นที่รายงาน กรุณาย่อข้อความก่อนส่งออก");
       return canvas;
     }
 
@@ -937,16 +916,33 @@
       $("fsModal").setAttribute("aria-hidden", "true");
     }
 
-    $("btnExport").addEventListener("click", exportPng);
-    $("btnShare").addEventListener("click", shareOrSaveImage);
-    $("btnFullscreen").addEventListener("click", openFullscreenPreview);
-    $("sheet").addEventListener("click", openFullscreenPreview);
+    let actionBusy=false;
+    function safeAction(fn) {
+      return async () => {
+        if (actionBusy) return;
+        actionBusy=true;
+        try { await fn(); }
+        catch(err) { alert(err?.message || "สร้างรายงานไม่สำเร็จ กรุณาลองใหม่"); }
+        finally { actionBusy=false; }
+      };
+    }
+    $("btnExport").addEventListener("click", safeAction(exportPng));
+    $("btnShare").addEventListener("click", safeAction(shareOrSaveImage));
+    $("btnFullscreen").addEventListener("click", safeAction(openFullscreenPreview));
+    $("sheet").addEventListener("click", safeAction(openFullscreenPreview));
     $("fsClose").addEventListener("click", closeFullscreenPreview);
-    $("fsSave").addEventListener("click", shareOrSaveImage);
+    $("fsSave").addEventListener("click", safeAction(shareOrSaveImage));
 
+    $("station").addEventListener("change", syncPreview);
+    updateReportDate(true);
+    setInterval(updateReportDate, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) updateReportDate();
+    });
     detectLineInAppBrowser();
     syncPreview();
-    initLogo();
+    logoReady = initLogo();
+    if (document.fonts?.ready) document.fonts.ready.then(syncPreview);
   </script>
 </body>
 </html>
